@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     PLANTILLA FORMULARIO DE PÓLIZA — CENIT FINANCIAL
+     ============================================================
+     ANTES DE SUBIR A GITHUB, REEMPLAZA ESTOS 4 VALORES:
+
+     1. TU_PUBLIC_KEY      → EmailJS > Account > General > Public Key
+     2. TU_SERVICE_ID      → EmailJS > Email Services > Service ID
+     3. TU_TEMPLATE_AGENTE → EmailJS > Email Templates > ID del template del agente
+     4. TU_TEMPLATE_CLIENTE→ EmailJS > Email Templates > ID del template del cliente
+
+     Busca y reemplaza (Ctrl+H) cada valor en este archivo.
+     ============================================================ -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solicitud de Póliza</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init('lL_OcwN9R_xVNPnHY');</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:#C9A84C;--gold-light:#E8C96A;--gold-dark:#8B6914;
+    --navy:#0A1628;--navy-mid:#112240;
+    --white:#FAFCFF;--green:#1A7A4A;--green-light:#23A066;
+    --silver:#C8D6E5;--muted:#8FA3BF;--danger:#E05252;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);min-height:100vh;padding:40px 16px 60px;}
+  .wrap{max-width:800px;margin:0 auto;}
+
+  .logos-bar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:28px;padding:16px 20px;background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.15);border-radius:14px;}
+  .logo-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.04em;color:var(--silver);padding:5px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:7px;white-space:nowrap;}
+  .logo-badge .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+  .form-header{text-align:center;margin-bottom:28px;}
+  .ssl-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(26,122,74,0.15);border:1px solid rgba(26,122,74,0.35);color:var(--green-light);font-size:11px;font-weight:600;letter-spacing:0.08em;padding:5px 14px;border-radius:100px;margin-bottom:14px;}
+  .form-header h1{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,5vw,40px);font-weight:700;line-height:1.15;margin-bottom:8px;}
+  .form-header h1 em{font-style:normal;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .form-header p{font-size:14px;color:var(--muted);}
+
+  .card{background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.18);border-radius:16px;padding:clamp(20px,4vw,40px);margin-bottom:20px;}
+  .card-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--gold-light);margin-bottom:20px;padding-bottom:13px;border-bottom:1px solid rgba(201,168,76,0.12);display:flex;align-items:center;gap:10px;}
+
+  .policy-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:480px){.policy-grid{grid-template-columns:1fr;}}
+  .policy-radio{display:none;}
+  .policy-label{display:block;border:2px solid rgba(255,255,255,0.08);border-radius:12px;padding:22px 18px;cursor:pointer;text-align:center;transition:all 0.25s;}
+  .policy-label:hover{border-color:rgba(201,168,76,0.4);background:rgba(201,168,76,0.04);}
+  .policy-radio:checked+.policy-label{border-color:var(--gold);background:rgba(201,168,76,0.09);}
+  .policy-label .icon{font-size:30px;margin-bottom:8px;}
+  .policy-label strong{display:block;font-size:15px;margin-bottom:4px;}
+  .policy-label span{font-size:11px;color:var(--muted);line-height:1.5;}
+
+  .grid{display:grid;gap:14px;margin-bottom:14px;}
+  .g1{grid-template-columns:1fr;}
+  .g2{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:1fr 1fr 1fr;}
+  @media(max-width:600px){.g2,.g3{grid-template-columns:1fr;}}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:12px;font-weight:500;color:var(--silver);letter-spacing:0.03em;}
+  .field label .req{color:var(--gold);}
+  .field input,.field select,.field textarea{background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--white);outline:none;transition:all 0.2s;width:100%;-webkit-appearance:none;appearance:none;}
+  .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23C9A84C' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;cursor:pointer;}
+  .field select option{background:var(--navy-mid);}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:rgba(201,168,76,0.06);box-shadow:0 0 0 3px rgba(201,168,76,0.1);}
+  .field input::placeholder,.field textarea::placeholder{color:rgba(255,255,255,0.2);}
+  .field textarea{resize:vertical;min-height:80px;}
+  .hint{font-size:11px;color:var(--muted);}
+  .sub-label{font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;margin-top:20px;}
+
+  /* BENEFICIARY */
+  .ben-block{background:rgba(255,255,255,0.02);border:1px solid rgba(201,168,76,0.12);border-radius:10px;padding:18px;margin-bottom:14px;position:relative;}
+  .ben-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .ben-num{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;}
+  .btn-remove-ben{background:rgba(224,82,82,0.15);border:1px solid rgba(224,82,82,0.3);color:var(--danger);font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;cursor:pointer;transition:all 0.2s;}
+  .btn-remove-ben:hover{background:rgba(224,82,82,0.3);}
+
+  .btn-add-ben{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);color:var(--gold-light);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:10px 20px;border-radius:8px;cursor:pointer;transition:all 0.2s;}
+  .btn-add-ben:hover{background:rgba(201,168,76,0.2);border-color:var(--gold);}
+  .btn-add-ben:disabled{opacity:0.4;cursor:not-allowed;}
+
+  .btn-copy-ben{display:inline-flex;align-items:center;gap:8px;background:rgba(26,122,74,0.1);border:1px solid rgba(26,122,74,0.3);color:var(--green-light);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:10px 20px;border-radius:8px;cursor:pointer;transition:all 0.2s;}
+  .btn-copy-ben:hover{background:rgba(26,122,74,0.2);}
+
+  .copy-toast{display:none;margin-top:10px;padding:10px 14px;background:rgba(26,122,74,0.15);border:1px solid rgba(26,122,74,0.35);border-radius:8px;font-size:12px;color:var(--green-light);}
+
+  /* FILE UPLOAD */
+  .file-upload-area{border:2px dashed rgba(201,168,76,0.3);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(255,255,255,0.02);}
+  .file-upload-area:hover{border-color:var(--gold);background:rgba(201,168,76,0.04);}
+  .file-upload-area input[type=file]{display:none;}
+  .file-upload-area .up-icon{font-size:26px;margin-bottom:8px;}
+  .file-upload-area p{font-size:13px;color:var(--silver);margin-bottom:4px;}
+  .file-upload-area span{font-size:11px;color:var(--muted);}
+  .file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+  .file-item{display:flex;align-items:center;gap:8px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:6px;padding:7px 12px;font-size:12px;color:var(--silver);}
+
+  .conditional{display:none;}
+
+  .chk{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;border:1px solid rgba(255,255,255,0.06);border-radius:8px;cursor:pointer;transition:all 0.2s;}
+  .chk:hover{border-color:rgba(201,168,76,0.25);background:rgba(201,168,76,0.03);}
+  .chk input[type=checkbox]{width:17px;height:17px;min-width:17px;accent-color:var(--gold);cursor:pointer;margin-top:2px;}
+  .chk p{font-size:12px;color:var(--silver);line-height:1.55;}
+  .chk p a{color:var(--gold);text-decoration:none;}
+  .chk p strong{color:var(--white);}
+
+  .submit-wrap{text-align:center;margin-top:28px;}
+  .btn-submit{background:linear-gradient(135deg,var(--green-light),var(--green));color:var(--white);font-family:'DM Sans',sans-serif;font-weight:700;font-size:15px;padding:15px 48px;border-radius:8px;border:none;cursor:pointer;transition:all 0.3s;box-shadow:0 6px 24px rgba(26,122,74,0.35);display:inline-flex;align-items:center;gap:8px;}
+  .btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(26,122,74,0.5);}
+  .btn-submit:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+  .legal-note{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.6;}
+
+  .success{display:none;text-align:center;padding:60px 20px;animation:fadeUp 0.5s ease;}
+  .success-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--green-light),var(--green));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 24px;box-shadow:0 8px 28px rgba(26,122,74,0.4);}
+  .success h2{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--gold-light);margin-bottom:12px;}
+  .success p{font-size:15px;color:var(--silver);max-width:460px;margin:0 auto 20px;line-height:1.7;}
+  .success-details{display:inline-flex;flex-direction:column;gap:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(201,168,76,0.2);border-radius:12px;padding:20px 30px;text-align:left;}
+  .success-detail{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--silver);}
+  .si{color:var(--green-light);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Logos -->
+  <div class="logos-bar">
+    <div class="logo-badge"><div class="dot" style="background:#1B4F9E"></div>National Life Group</div>
+    <div class="logo-badge"><div class="dot" style="background:#2E7D32"></div>Ethos</div>
+    <div class="logo-badge"><div class="dot" style="background:#C62828"></div>F&amp;G</div>
+    <div class="logo-badge"><div class="dot" style="background:#1565C0"></div>America Amicable</div>
+    <div class="logo-badge"><div class="dot" style="background:#E65100"></div>Liberty</div>
+  </div>
+
+  <!-- Header -->
+  <div class="form-header">
+    <div class="ssl-pill">🔒 Formulario Seguro · SSL 256-bit</div>
+    <h1>Solicita tu <em>Póliza</em></h1>
+    <p>Información confidencial · TCPA Compliant · Sin compromiso</p>
+  </div>
+
+  <div id="form-body">
+
+    <!-- ① Tipo de Póliza -->
+    <div class="card">
+      <div class="card-title">① Tipo de Póliza</div>
+      <div class="policy-grid">
+        <div>
+          <input type="radio" name="policy" id="p_iul" value="IUL" class="policy-radio" onchange="togglePolicy()">
+          <label for="p_iul" class="policy-label">
+            <div class="icon">📈</div>
+            <strong>IUL — Vida Indexada</strong>
+            <span>Crecimiento + protección de vida + beneficios fiscales</span>
+          </label>
+        </div>
+        <div>
+          <input type="radio" name="policy" id="p_mp" value="Mortgage Protection" class="policy-radio" onchange="togglePolicy()">
+          <label for="p_mp" class="policy-label">
+            <div class="icon">🏠</div>
+            <strong>Mortgage Protection</strong>
+            <span>Protege tu hogar y familia ante cualquier imprevisto</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② Información Personal -->
+    <div class="card">
+      <div class="card-title">② Información Personal</div>
+      <div class="grid g2">
+        <div class="field"><label>Nombre <span class="req">*</span></label><input type="text" id="nombre" placeholder="Nombre(s)"></div>
+        <div class="field"><label>Apellido <span class="req">*</span></label><input type="text" id="apellido" placeholder="Apellido(s)"></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Fecha de Nacimiento <span class="req">*</span></label><input type="date" id="fecha_nac"></div>
+        <div class="field"><label>Género <span class="req">*</span></label>
+          <select id="genero"><option value="">Seleccionar...</option><option>Masculino</option><option>Femenino</option><option>Prefiero no decir</option></select>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Estado Civil</label>
+          <select id="estado_civil"><option value="">Seleccionar...</option><option>Soltero/a</option><option>Casado/a</option><option>Divorciado/a</option><option>Viudo/a</option><option>Unión Libre</option></select>
+        </div>
+        <div class="field"><label>Nacionalidad</label>
+          <select id="nacionalidad">
+            <option value="">Seleccionar país...</option>
+            <optgroup label="── América del Norte ──"><option>Estados Unidos</option><option>México</option><option>Canadá</option></optgroup>
+            <optgroup label="── América Central ──"><option>Guatemala</option><option>Belice</option><option>Honduras</option><option>El Salvador</option><option>Nicaragua</option><option>Costa Rica</option><option>Panamá</option></optgroup>
+            <optgroup label="── El Caribe ──"><option>Cuba</option><option>República Dominicana</option><option>Puerto Rico</option><option>Haití</option><option>Jamaica</option><option>Trinidad y Tobago</option></optgroup>
+            <optgroup label="── América del Sur ──"><option>Colombia</option><option>Venezuela</option><option>Ecuador</option><option>Perú</option><option>Bolivia</option><option>Chile</option><option>Argentina</option><option>Uruguay</option><option>Paraguay</option><option>Brasil</option><option>Guyana</option><option>Surinam</option></optgroup>
+            <optgroup label="── Otro ──"><option>Otro país</option></optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="grid g3">
+        <div class="field"><label>N° Seguro Social (SSN)</label><input type="text" id="ssn" placeholder="XXX-XX-XXXX" maxlength="11"><span class="hint">🔒 Solo verificación</span></div>
+        <div class="field"><label>N° Pasaporte</label><input type="text" id="pasaporte" placeholder="Número de pasaporte"></div>
+        <div class="field"><label>Licencia de Conducir</label><input type="text" id="licencia" placeholder="Número de licencia"></div>
+      </div>
+    </div>
+
+    <!-- ③ Contacto -->
+    <div class="card">
+      <div class="card-title">③ Datos de Contacto</div>
+      <div class="grid g2">
+        <div class="field"><label>Teléfono <span class="req">*</span></label><input type="tel" id="tel" placeholder="(XXX) XXX-XXXX"></div>
+        <div class="field"><label>Correo Electrónico <span class="req">*</span></label><input type="email" id="email" placeholder="tu@email.com"></div>
+      </div>
+      <div class="grid g1">
+        <div class="field"><label>Dirección</label><input type="text" id="direccion" placeholder="Calle, número, apartamento"></div>
+      </div>
+      <div class="grid g3">
+        <div class="field"><label>Ciudad</label><input type="text" id="ciudad" placeholder="Ciudad"></div>
+        <div class="field"><label>Estado</label>
+          <select id="estado_usa"><option value="">Estado...</option><option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option><option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option><option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option><option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option><option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option><option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option><option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option><option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option></select>
+        </div>
+        <div class="field"><label>ZIP Code</label><input type="text" id="zip" placeholder="00000" maxlength="5"></div>
+      </div>
+    </div>
+
+    <!-- ④ Financiero -->
+    <div class="card">
+      <div class="card-title">④ Información Financiera</div>
+      <div class="grid g2">
+        <div class="field"><label>Ocupación <span class="req">*</span></label><input type="text" id="ocupacion" placeholder="Tu profesión u oficio"></div>
+        <div class="field"><label>Empleador / Empresa</label><input type="text" id="empleador" placeholder="Nombre de la empresa"></div>
+      </div>
+      <div class="grid g1">
+        <div class="field"><label>Ingresos Anuales</label><input type="text" id="ingresos" placeholder="Ej: $55,000"></div>
+      </div>
+    </div>
+
+    <!-- ⑤ Beneficiarios -->
+    <div class="card">
+      <div class="card-title">⑤ Beneficiarios</div>
+      <div id="beneficiarios-container"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:8px;">
+        <button type="button" class="btn-add-ben" onclick="agregarBeneficiario()" id="btn-add-ben">
+          + Agregar Beneficiario
+        </button>
+        <button type="button" class="btn-copy-ben" onclick="copiarBeneficiarios()">
+          📋 Copiar para Template
+        </button>
+      </div>
+      <div class="copy-toast" id="copy-toast">✓ Beneficiarios copiados — listo para pegar en el template de EmailJS.</div>
+    </div>
+
+    <!-- ⑥ Bancario -->
+    <div class="card">
+      <div class="card-title">⑥ Información Bancaria — Pago ACH</div>
+      <div class="grid g3">
+        <div class="field"><label>Nombre del Banco</label><input type="text" id="banco" placeholder="Ej: Bank of America"></div>
+        <div class="field"><label>Número de Ruta</label><input type="text" id="routing" placeholder="9 dígitos" maxlength="9"><span class="hint">🔒 Cifrado · pago automático</span></div>
+        <div class="field"><label>Número de Cuenta</label><input type="text" id="cuenta" placeholder="Número de cuenta"></div>
+      </div>
+    </div>
+
+    <!-- ⑦ Específico por póliza -->
+    <div class="card" id="specific-card" style="display:none;">
+      <div class="conditional" id="mp-fields">
+        <div class="card-title">⑦ Detalles — Mortgage Protection</div>
+        <div class="grid g2">
+          <div class="field"><label>Valor de la Propiedad</label><input type="text" id="valor_prop" placeholder="$000,000"></div>
+          <div class="field"><label>Saldo de la Hipoteca</label><input type="text" id="saldo_hip" placeholder="$000,000"></div>
+        </div>
+        <div class="grid g3">
+          <div class="field"><label>Pago Mensual</label><input type="text" id="pago_mensual" placeholder="$0,000/mes"></div>
+          <div class="field"><label>Años Restantes</label><input type="number" id="años_hip" placeholder="Ej: 25" min="1" max="30"></div>
+          <div class="field"><label>Prestamista (Lender)</label><input type="text" id="prestamista" placeholder="Chase, Wells Fargo..."></div>
+        </div>
+      </div>
+      <div class="conditional" id="iul-fields">
+        <div class="card-title">⑦ Detalles — IUL Vida Indexada</div>
+        <div class="grid g1">
+          <div class="field"><label>Objetivo Financiero Principal</label>
+            <select id="objetivo"><option value="">Seleccionar...</option><option>Acumulación de riqueza y retiro</option><option>Protección familiar + crecimiento</option><option>Educación de mis hijos</option><option>Diversificación financiera</option><option>Ventajas fiscales</option><option>Legado familiar</option></select>
+          </div>
+        </div>
+        <div class="grid g3">
+          <div class="field"><label>Monto de Cobertura</label>
+            <select id="cobertura"><option value="">Seleccionar...</option><option>$100,000 – $250,000</option><option>$250,000 – $500,000</option><option>$500,000 – $1,000,000</option><option>$1,000,000 – $2,000,000</option><option>Más de $2,000,000</option></select>
+          </div>
+          <div class="field"><label>Presupuesto Mensual</label>
+            <select id="presupuesto"><option value="">Seleccionar...</option><option>Menos de $100/mes</option><option>$100 – $250/mes</option><option>$250 – $500/mes</option><option>$500 – $1,000/mes</option><option>Más de $1,000/mes</option></select>
+          </div>
+          <div class="field"><label>Horizonte de Inversión</label>
+            <select id="horizonte"><option value="">Seleccionar...</option><option>5 – 10 años</option><option>10 – 20 años</option><option>20 – 30 años</option><option>30+ años</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑧ Datos de la Póliza -->
+    <div class="card">
+      <div class="card-title">⑧ Datos de la Póliza</div>
+      <div class="grid g3">
+        <div class="field"><label>Compañía Aseguradora <span class="req">*</span></label>
+          <select id="compania"><option value="">Seleccionar...</option><option>National Life Group</option><option>Ethos</option><option>F&amp;G</option><option>America Amicable</option><option>Liberty</option></select>
+        </div>
+        <div class="field"><label>Prima Mensual <span class="req">*</span></label><input type="text" id="prima_mensual" placeholder="Ej: $150.00"></div>
+        <div class="field"><label>Beneficio de Muerte <span class="req">*</span></label><input type="text" id="beneficio_muerte" placeholder="Ej: $500,000"></div>
+      </div>
+    </div>
+
+    <!-- ⑨ Salud -->
+    <div class="card">
+      <div class="card-title">⑨ Información de Salud</div>
+      <div class="grid g3">
+        <div class="field"><label>Estatura</label><input type="text" id="estatura" placeholder="5'8&quot; o 172 cm"></div>
+        <div class="field"><label>Peso</label><input type="text" id="peso" placeholder="170 lbs o 77 kg"></div>
+        <div class="field"><label>¿Usa tabaco/nicotina?</label>
+          <select id="tabaco"><option value="">Seleccionar...</option><option>No</option><option>Sí, actualmente</option><option>Exfumador (+2 años)</option></select>
+        </div>
+      </div>
+      <div class="grid g1">
+        <div class="field"><label>Condiciones Médicas Relevantes</label><textarea id="condiciones" placeholder="Diabetes, hipertensión, condiciones cardíacas, etc. Si ninguna, escribe 'Ninguna'."></textarea></div>
+      </div>
+      <div class="grid g1">
+        <div class="field"><label>Medicamentos Actuales</label><textarea id="medicamentos" placeholder="Lista tus medicamentos actuales. Si ninguno, escribe 'Ninguno'." style="min-height:60px;"></textarea></div>
+      </div>
+    </div>
+
+    <!-- ⑩ Documentos -->
+    <div class="card">
+      <div class="card-title">⑩ Documentos</div>
+      <div class="sub-label" style="margin-top:0">ID del Cliente</div>
+      <div class="file-upload-area" onclick="document.getElementById('file_id').click()">
+        <input type="file" id="file_id" accept="image/*,.pdf" multiple onchange="mostrarArchivos('file_id','list_id')">
+        <div class="up-icon">🪪</div>
+        <p>Cargar ID / Pasaporte / Licencia</p>
+        <span>JPG, PNG o PDF · Máx. 10 MB por archivo</span>
+      </div>
+      <div class="file-list" id="list_id"></div>
+      <div class="sub-label">Ilustración de la Póliza</div>
+      <div class="file-upload-area" onclick="document.getElementById('file_ilus').click()">
+        <input type="file" id="file_ilus" accept="image/*,.pdf" multiple onchange="mostrarArchivos('file_ilus','list_ilus')">
+        <div class="up-icon">📄</div>
+        <p>Cargar Ilustración</p>
+        <span>JPG, PNG o PDF · Máx. 10 MB por archivo</span>
+      </div>
+      <div class="file-list" id="list_ilus"></div>
+    </div>
+
+    <!-- ⑪ Consentimiento -->
+    <div class="card">
+      <div class="card-title">⑪ Consentimiento</div>
+      <label class="chk">
+        <input type="checkbox" id="privacy" required>
+        <p><strong>Requerido —</strong> He leído y acepto la <a href="#">Política de Privacidad</a> y los <a href="#">Términos de Servicio</a>. Cumplimiento TCPA. Mi información no será vendida a terceros.</p>
+      </label>
+      <div class="submit-wrap">
+        <button class="btn-submit" id="btn-enviar" onclick="enviar()">✓ &nbsp;Enviar Solicitud</button>
+        <p class="legal-note">🔒 SSL 256-bit · TCPA Compliant · Tu información está protegida y es 100% confidencial.</p>
+      </div>
+    </div>
+
+  </div><!-- /form-body -->
+
+  <!-- Éxito -->
+  <div class="success" id="success">
+    <div class="success-icon">✓</div>
+    <h2>¡Solicitud Aplicada!</h2>
+    <p>Tu solicitud ha sido enviada exitosamente. Un asesor certificado se comunicará contigo en menos de 24 horas hábiles.</p>
+    <div class="success-details">
+      <div class="success-detail"><span class="si">✓</span> Recibirás un correo de confirmación en breve.</div>
+      <div class="success-detail"><span class="si">✓</span> Tu asesor revisará tu información y documentos.</div>
+      <div class="success-detail"><span class="si">✓</span> Sin costo ni compromiso adicional.</div>
+      <div class="success-detail"><span class="si">🔒</span> Tu información está cifrada y protegida.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const MAX_BEN = 10;
+  let benCount = 0;
+
+  function agregarBeneficiario() {
+    if (benCount >= MAX_BEN) return;
+    benCount++;
+    const container = document.getElementById('beneficiarios-container');
+    const div = document.createElement('div');
+    div.className = 'ben-block';
+    div.id = 'ben-block-' + benCount;
+    const n = benCount;
+    div.innerHTML = `
+      <div class="ben-header">
+        <span class="ben-num">Beneficiario #${n}</span>
+        ${n > 1 ? `<button type="button" class="btn-remove-ben" onclick="eliminarBeneficiario(${n})">✕ Eliminar</button>` : ''}
+      </div>
+      <div class="grid g3">
+        <div class="field"><label>Nombre Completo</label><input type="text" id="ben${n}_nombre" placeholder="Nombre completo"></div>
+        <div class="field"><label>Relación</label>
+          <select id="ben${n}_relacion">
+            <option value="">Seleccionar...</option>
+            <option>Cónyuge</option><option>Hijo/a</option><option>Padre/Madre</option>
+            <option>Hermano/a</option><option>Otro familiar</option><option>Otro</option>
+          </select>
+        </div>
+        <div class="field"><label>% Beneficio</label><input type="number" id="ben${n}_pct" placeholder="Ej: 50" min="1" max="100"></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label>Fecha de Nacimiento</label><input type="date" id="ben${n}_dob"></div>
+        <div class="field"><label>SSN / ID</label><input type="text" id="ben${n}_ssn" placeholder="XXX-XX-XXXX"></div>
+      </div>`;
+    container.appendChild(div);
+    actualizarBotonAgregar();
+  }
+
+  function eliminarBeneficiario(n) {
+    const block = document.getElementById('ben-block-' + n);
+    if (block) block.remove();
+    // Recount actual blocks
+    const blocks = document.querySelectorAll('.ben-block');
+    benCount = blocks.length;
+    actualizarBotonAgregar();
+  }
+
+  function actualizarBotonAgregar() {
+    const btn = document.getElementById('btn-add-ben');
+    const blocks = document.querySelectorAll('.ben-block').length;
+    btn.disabled = blocks >= MAX_BEN;
+    btn.textContent = blocks >= MAX_BEN ? '✓ Máximo 10 beneficiarios' : '+ Agregar Beneficiario';
+  }
+
+  function getBeneficiariosTexto() {
+    const blocks = document.querySelectorAll('.ben-block');
+    if (blocks.length === 0) return 'Ninguno';
+    let texto = '';
+    blocks.forEach((block, i) => {
+      const n = block.id.replace('ben-block-', '');
+      const nombre   = document.getElementById('ben'+n+'_nombre')?.value || '';
+      const relacion = document.getElementById('ben'+n+'_relacion')?.value || '';
+      const pct      = document.getElementById('ben'+n+'_pct')?.value || '';
+      const dob      = document.getElementById('ben'+n+'_dob')?.value || '';
+      const ssn      = document.getElementById('ben'+n+'_ssn')?.value || '';
+      texto += `Beneficiario #${i+1}:\n`;
+      texto += `  Nombre:    ${nombre}\n`;
+      texto += `  Relación:  ${relacion}\n`;
+      texto += `  %:         ${pct}%\n`;
+      texto += `  Nacimiento:${dob}\n`;
+      texto += `  SSN/ID:    ${ssn}\n\n`;
+    });
+    return texto.trim();
+  }
+
+  function copiarBeneficiarios() {
+    const texto = getBeneficiariosTexto();
+    navigator.clipboard.writeText(texto).then(() => {
+      const toast = document.getElementById('copy-toast');
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3500);
+    });
+  }
+
+  function togglePolicy() {
+    const v = document.querySelector('input[name="policy"]:checked')?.value;
+    const card = document.getElementById('specific-card');
+    if (!v) return;
+    card.style.display = 'block';
+    document.getElementById('mp-fields').style.display = v === 'Mortgage Protection' ? 'block' : 'none';
+    document.getElementById('iul-fields').style.display = v === 'IUL' ? 'block' : 'none';
+  }
+
+  function mostrarArchivos(inputId, listId) {
+    const input = document.getElementById(inputId);
+    const list  = document.getElementById(listId);
+    list.innerHTML = '';
+    Array.from(input.files).forEach(f => {
+      const item = document.createElement('div');
+      item.className = 'file-item';
+      item.innerHTML = `<span>📎</span><span>${f.name}</span><span style="color:var(--muted);font-size:11px;margin-left:auto">${(f.size/1024).toFixed(0)} KB</span>`;
+      list.appendChild(item);
+    });
+  }
+
+  function fv(id) { const e = document.getElementById(id); return e ? e.value || '' : ''; }
+
+  async function enviar() {
+    if (!document.getElementById('privacy').checked) { alert('Por favor acepta la Política de Privacidad para continuar.'); return; }
+    if (!fv('nombre'))  { alert('Por favor ingresa tu nombre.'); return; }
+    if (!fv('apellido')){ alert('Por favor ingresa tu apellido.'); return; }
+    if (!fv('tel'))     { alert('Por favor ingresa tu teléfono.'); return; }
+    if (!fv('email'))   { alert('Por favor ingresa tu correo electrónico.'); return; }
+
+    const poliza = document.querySelector('input[name="policy"]:checked')?.value || 'No seleccionada';
+    const btn = document.getElementById('btn-enviar');
+    btn.textContent = 'Enviando...';
+    btn.disabled = true;
+
+    const params = {
+      poliza,
+      nombre: fv('nombre') + ' ' + fv('apellido'),
+      fecha_nac: fv('fecha_nac'), genero: fv('genero'),
+      estado_civil: fv('estado_civil'), nacionalidad: fv('nacionalidad'),
+      ssn: fv('ssn'), pasaporte: fv('pasaporte'), licencia: fv('licencia'),
+      telefono: fv('tel'), email: fv('email'),
+      direccion: fv('direccion'), ciudad: fv('ciudad'),
+      estado: fv('estado_usa'), zip: fv('zip'),
+      ocupacion: fv('ocupacion'), empleador: fv('empleador'), ingresos: fv('ingresos'),
+      beneficiarios: getBeneficiariosTexto(),
+      banco: fv('banco'), routing: fv('routing'), cuenta: fv('cuenta'),
+      valor_prop: fv('valor_prop'), saldo_hip: fv('saldo_hip'),
+      pago_mensual: fv('pago_mensual'), años_hip: fv('años_hip'), prestamista: fv('prestamista'),
+      objetivo: fv('objetivo'), cobertura: fv('cobertura'),
+      presupuesto: fv('presupuesto'), horizonte: fv('horizonte'),
+      estatura: fv('estatura'), peso: fv('peso'), tabaco: fv('tabaco'),
+      condiciones: fv('condiciones'), medicamentos: fv('medicamentos'),
+      compania: fv('compania'), prima_mensual: fv('prima_mensual'), beneficio_muerte: fv('beneficio_muerte'),
+      docs_id:   Array.from(document.getElementById('file_id').files).map(f=>f.name).join(', ') || 'Ninguno',
+      docs_ilus: Array.from(document.getElementById('file_ilus').files).map(f=>f.name).join(', ') || 'Ninguno',
+    };
+
+    try {
+      // 1. Enviar al AGENTE
+      await emailjs.send('service_3le293h', 'template_blfnhxn', params);
+      // 2. Confirmacion al CLIENTE
+      await emailjs.send('service_3le293h', 'template_sz7sw6l', params);
+      document.getElementById('form-body').style.display = 'none';
+      document.getElementById('success').style.display = 'block';
+      window.scrollTo({ top:0, behavior:'smooth' });
+    } catch(err) {
+      console.error('EmailJS error:', err);
+      alert('Hubo un problema al enviar. Por favor intenta de nuevo.');
+      btn.textContent = '✓  Enviar Solicitud';
+      btn.disabled = false;
+    }
+  }
+
+  // Masks
+  document.getElementById('ssn').addEventListener('input', function(e) {
+    let v=e.target.value.replace(/\D/g,'');
+    if(v.length>3) v=v.slice(0,3)+'-'+v.slice(3);
+    if(v.length>6) v=v.slice(0,6)+'-'+v.slice(6);
+    e.target.value=v.slice(0,11);
+  });
+  document.getElementById('tel').addEventListener('input', function(e) {
+    let v=e.target.value.replace(/\D/g,'');
+    if(v.length>3) v='('+v.slice(0,3)+') '+v.slice(3);
+    if(v.length>9) v=v.slice(0,9)+'-'+v.slice(9);
+    e.target.value=v.slice(0,14);
+  });
+  document.getElementById('zip').addEventListener('input', function(e) {
+    e.target.value=e.target.value.replace(/\D/g,'');
+  });
+
+  // Start with 1 beneficiary by default
+  agregarBeneficiario();
+</script>
+</body>
+</html>
